@@ -27,6 +27,7 @@
     "sinon": "^22.1.0",
     "typescript": "7.1.2",
     "ui-event-simulator": "^2.0.0",
+    "verifyscript": "0.0.24",
     "vitest": "^5.1.2"
   },
   "type": "module",
@@ -52,6 +53,8 @@
     "MIGRATION.md"
   ],
   "scripts": {
+    "vsc": "vsc",
+    "verify": "vsc",
     "debug": "node build/serve.js",
     "test": "vitest run",
     "test:ui": "vitest --ui --browser.headless=false",
