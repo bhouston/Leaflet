@@ -282,5 +282,14 @@ export function getPointerPosition(e, container) {
 export function getWheelDelta(e) {
 	// scale per delta mode (pixels, lines, pages); a wheel notch gives 100-120px in most browsers,
 	// so pixels are halved to fit the default 60px per zoom level (see #7403)
-	return -e.deltaY * (e.deltaMode ? e.deltaMode === 1 ? 20 : 60 : 0.5 / window.devicePixelRatio) || 0;
+	return -e.deltaY * pixelsPerDelta(e.deltaMode, window.devicePixelRatio) || 0;
+}
+
+/**
+ * @param {number} deltaMode 0 for pixels, 1 for lines or 2 for pages
+ * @param {number} pixelRatio
+ * @returns {number}
+ */
+function pixelsPerDelta(deltaMode, pixelRatio) {
+	return deltaMode ? deltaMode === 1 ? 20 : 60 : 0.5 / pixelRatio;
 }

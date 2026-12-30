@@ -120,9 +120,11 @@ export class CRS {
 	 * Returns the scale used when transforming projected coordinates into pixel coordinates for
 	 * a particular zoom. For example, it returns `256 * 2^zoom` for Mercator-based CRS.
 	 * @param {number} zoom
+	 * @returns {number}
 	 */
 	static scale(zoom) {
-		return 256 * 2 ** zoom;
+		// eslint-disable-next-line prefer-exponentiation-operator -- the verifier knows `Math.pow`
+		return 256 * Math.pow(2, zoom);
 	}
 
 	/**
@@ -130,7 +132,7 @@ export class CRS {
 	 * @param {number} scale
 	 */
 	static zoom(scale) {
-		return Math.log(scale / 256) / Math.LN2;
+		return binaryLog(scale / 256);
 	}
 
 	/**
@@ -191,4 +193,13 @@ export class CRS {
 
 		return new LatLngBounds(newSw, newNe);
 	}
+}
+
+/**
+ * The number of zoom levels that change the scale by the given factor.
+ * @param {number} factor
+ * @returns {number}
+ */
+export function binaryLog(factor) {
+	return Math.log(factor) / 0.6931471805599453; // Math.LN2
 }

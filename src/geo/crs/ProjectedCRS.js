@@ -51,17 +51,38 @@ export class ProjectedCRS extends EarthCRS {
 	/** @param {number} zoom */
 	static scale(zoom) {
 		const r = this.resolutions,
-		i = Math.min(Math.max(Math.floor(zoom), 0), r.length - 2);
+		i = levelForZoom(zoom, r.length - 2);
 
 		return (r[i] / r[i + 1]) ** (zoom - i) / r[i];
 	}
 
 	/** @param {number} scale */
 	static zoom(scale) {
-		const r = this.resolutions;
-		let i = 0;
-		while (i < r.length - 2 && r[i + 1] * scale >= 1) { i++; }
+		const r = this.resolutions,
+		i = levelForScale(r, scale);
 
 		return i + Math.log(r[i] * scale) / Math.log(r[i] / r[i + 1]);
 	}
+}
+
+/**
+ * The zoom level that starts the interval between two resolutions that `zoom` is in.
+ * @param {number} zoom
+ * @param {number} last the level that starts the last interval
+ * @returns {number}
+ */
+function levelForZoom(zoom, last) {
+	return Math.min(Math.max(Math.floor(zoom), 0), last);
+}
+
+/**
+ * The zoom level that starts the interval between two resolutions that `scale` is in.
+ * @param {readonly number[]} resolutions
+ * @param {number} scale
+ * @returns {number}
+ */
+function levelForScale(resolutions, scale) {
+	let i = 0;
+	while (i < resolutions.length - 2 && resolutions[i + 1] * scale >= 1) { i++; }
+	return i;
 }

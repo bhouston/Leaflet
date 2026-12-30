@@ -22,7 +22,7 @@ export class PosAnimation extends Evented {
 		/** @type {number} */
 		this._duration = duration ?? 0.25;
 		/** @type {number} */
-		this._easeOutPower = 1 / Math.max(easeLinearity ?? 0.5, 0.2);
+		this._easeOutPower = toEaseOutPower(easeLinearity ?? 0.5);
 
 		/** @type {Point} */
 		this._startPos = DomUtil.getPosition(el);
@@ -88,6 +88,26 @@ export class PosAnimation extends Evented {
 
 	/** @param {number} t */
 	_easeOut(t) {
-		return 1 - (1 - t) ** this._easeOutPower;
+		return easeOut(t, this._easeOutPower);
 	}
+}
+
+/**
+ * Turns the curvature factor of the animation (1 is linear) into the exponent for `easeOut`.
+ * @param {number} easeLinearity
+ * @returns {number}
+ */
+function toEaseOutPower(easeLinearity) {
+	return 1 / Math.max(easeLinearity, 0.2);
+}
+
+/**
+ * The part of the way that an animation has covered after the part `t` of its time.
+ * @param {number} t
+ * @param {number} power
+ * @returns {number}
+ */
+export function easeOut(t, power) {
+	// eslint-disable-next-line prefer-exponentiation-operator -- the verifier knows `Math.pow`
+	return 1 - Math.pow(1 - t, power);
 }

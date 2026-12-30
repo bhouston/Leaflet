@@ -1,4 +1,4 @@
-import {Renderer} from './Renderer.js';
+import {Renderer, drawnRadius} from './Renderer.js';
 import * as Util from '../../core/Util.js';
 import {Bounds} from '../../geometry/Bounds.js';
 
@@ -283,8 +283,8 @@ export class Canvas extends Renderer {
 
 		const {x, y} = layer._point,
 		ctx = this._ctx,
-		r = Math.max(Math.round(layer._pxRadius), 1),
-		ry = Math.max(Math.round(layer._pxRadiusY ?? r), 1);
+		r = drawnRadius(layer._pxRadius),
+		ry = drawnRadius(layer._pxRadiusY ?? r);
 
 		ctx.beginPath();
 		// arc is faster for circles in Chrome and Firefox, ellipse for everything else

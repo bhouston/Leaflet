@@ -20,7 +20,7 @@ export const SphericalMercatorProjection = {
 		latlng = new LatLng(latlng);
 		const d = Math.PI / 180,
 		max = this.MAX_LATITUDE,
-		lat = Math.max(Math.min(max, latlng.lat), -max),
+		lat = clampLatitude(latlng.lat, max),
 		sin = Math.sin(lat * d);
 
 		return new Point(
@@ -43,3 +43,12 @@ export const SphericalMercatorProjection = {
 		return new Bounds([-d, -d], [d, d]);
 	})()
 };
+
+/**
+ * @param {number} lat
+ * @param {number} max
+ * @returns {number}
+ */
+function clampLatitude(lat, max) {
+	return Math.max(Math.min(max, lat), -max);
+}

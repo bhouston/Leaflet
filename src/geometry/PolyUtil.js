@@ -52,9 +52,10 @@ export function clipPolygon(points, bounds, round) {
 
 /**
  * Whether the point is outside the given edge of the bounds; the edge is a `LineUtil` clipping bit code.
- * @param {Point} p
+ * @param {{x: number, y: number}} p
  * @param {number} edge
- * @param {Bounds} bounds
+ * @param {{min: {x: number, y: number}, max: {x: number, y: number}}} bounds
+ * @returns {boolean}
  */
 function _isOutside(p, edge, bounds) {
 	return edge === 1 ? p.x < bounds.min.x :
@@ -82,7 +83,7 @@ export function polygonCenter(latlngs, crs) {
 	for (let i = 0, j = len - 1; i < len; j = i++) {
 		const p1 = points[i],
 		p2 = points[j],
-		f = p1.y * p2.x - p2.y * p1.x;
+		f = crossProduct(p1.x, p1.y, p2.x, p2.y);
 
 		x += (p1.x + p2.x) * f;
 		y += (p1.y + p2.y) * f;
@@ -100,6 +101,18 @@ export function polygonCenter(latlngs, crs) {
 		if (p.distanceTo(mid) < center.distanceTo(mid)) { center = p; }
 	}
 	return crs.unproject(center._add(origin));
+}
+
+/**
+ * Twice the signed area of the triangle of the origin and two points.
+ * @param {number} x1
+ * @param {number} y1
+ * @param {number} x2
+ * @param {number} y2
+ * @returns {number}
+ */
+function crossProduct(x1, y1, x2, y2) {
+	return y1 * x2 - y2 * x1;
 }
 
 /**

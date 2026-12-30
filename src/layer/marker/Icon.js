@@ -209,7 +209,7 @@ export class Icon extends Class {
 		if (direction !== 'top' && direction !== 'bottom') { return new Point(x, y); }
 
 		const {height, anchor} = this._getBox('icon');
-		return new Point(0, (direction === 'top' ? -anchor.y : height - anchor.y) || 0);
+		return new Point(0, edgeOffset(direction === 'top', anchor.y, height));
 	}
 
 	/**
@@ -248,4 +248,15 @@ export class Icon extends Class {
 	_getIconUrl(name) {
 		return window.devicePixelRatio > 1 && this.options[`${name}RetinaUrl`] || this.options[`${name}Url`];
 	}
+}
+
+/**
+ * The vertical offset of the top or bottom edge of the icon from its anchor, or 0 if the size or anchor isn't a number.
+ * @param {boolean} top
+ * @param {number} anchorY
+ * @param {number} height
+ * @returns {number}
+ */
+function edgeOffset(top, anchorY, height) {
+	return (top ? -anchorY : height - anchorY) || 0;
 }

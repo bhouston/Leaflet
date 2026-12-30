@@ -1,4 +1,5 @@
 import {LatLng} from './LatLng.js';
+import {bufferSize, middle, rangeContains, rangesIntersect, rangesOverlap} from '../geometry/Bounds.js';
 
 /** @import {LatLngExpression, LatLngTuple} from './LatLng.js' */
 
@@ -118,8 +119,8 @@ export class LatLngBounds {
 	pad(bufferRatio) {
 		const sw = this._southWest,
 		ne = this._northEast,
-		heightBuffer = Math.abs(sw.lat - ne.lat) * bufferRatio,
-		widthBuffer = Math.abs(sw.lng - ne.lng) * bufferRatio;
+		heightBuffer = bufferSize(sw.lat, ne.lat, bufferRatio),
+		widthBuffer = bufferSize(sw.lng, ne.lng, bufferRatio);
 
 		return new LatLngBounds(
 			new LatLng(sw.lat - heightBuffer, sw.lng - widthBuffer),
@@ -129,8 +130,8 @@ export class LatLngBounds {
 	/** Returns the center point of the bounds. */
 	getCenter() {
 		return new LatLng(
-			(this._southWest.lat + this._northEast.lat) / 2,
-			(this._southWest.lng + this._northEast.lng) / 2);
+			middle(this._southWest.lat, this._northEast.lat),
+			middle(this._southWest.lng, this._northEast.lng));
 	}
 
 	/** Returns the south-west point of the bounds. */
@@ -188,8 +189,8 @@ export class LatLngBounds {
 			({_southWest: sw2, _northEast: ne2} = new LatLngBounds(obj));
 		}
 
-		return (sw2.lat >= sw.lat) && (ne2.lat <= ne.lat) &&
-		       (sw2.lng >= sw.lng) && (ne2.lng <= ne.lng);
+		return rangeContains(sw.lat, ne.lat, sw2.lat, ne2.lat) &&
+		       rangeContains(sw.lng, ne.lng, sw2.lng, ne2.lng);
 	}
 
 	/**
@@ -205,8 +206,8 @@ export class LatLngBounds {
 		sw2 = bounds.getSouthWest(),
 		ne2 = bounds.getNorthEast(),
 
-		latIntersects = (ne2.lat >= sw.lat) && (sw2.lat <= ne.lat),
-		lngIntersects = (ne2.lng >= sw.lng) && (sw2.lng <= ne.lng);
+		latIntersects = rangesIntersect(sw.lat, ne.lat, sw2.lat, ne2.lat),
+		lngIntersects = rangesIntersect(sw.lng, ne.lng, sw2.lng, ne2.lng);
 
 		return latIntersects && lngIntersects;
 	}
@@ -224,8 +225,8 @@ export class LatLngBounds {
 		sw2 = bounds.getSouthWest(),
 		ne2 = bounds.getNorthEast(),
 
-		latOverlaps = Math.max(sw.lat, sw2.lat) < Math.min(ne.lat, ne2.lat),
-		lngOverlaps = Math.max(sw.lng, sw2.lng) < Math.min(ne.lng, ne2.lng);
+		latOverlaps = rangesOverlap(sw.lat, ne.lat, sw2.lat, ne2.lat),
+		lngOverlaps = rangesOverlap(sw.lng, ne.lng, sw2.lng, ne2.lng);
 
 		return latOverlaps && lngOverlaps;
 	}

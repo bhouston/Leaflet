@@ -332,7 +332,7 @@ export class DivOverlay extends LayerBase {
 		DomUtil.setPosition(this._container, pos.add(this._getAnchor()));
 
 		const bottom = this._containerBottom = -offset.y,
-		left = this._containerLeft = -Math.round(this._containerWidth / 2) + offset.x;
+		left = this._containerLeft = centeredStart(this._containerWidth, offset.x);
 
 		// bottom position the overlay in case the height of the overlay changes (images loading etc)
 		this._container.style.bottom = `${bottom}px`;
@@ -344,4 +344,14 @@ export class DivOverlay extends LayerBase {
 		return [0, 0];
 	}
 
+}
+
+/**
+ * Where an element of the given width starts, to have its center at `offset`.
+ * @param {number} width
+ * @param {number} offset
+ * @returns {number}
+ */
+function centeredStart(width, offset) {
+	return -Math.round(width / 2) + offset;
 }

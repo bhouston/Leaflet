@@ -65,8 +65,9 @@ export function throttle(fn, time, context) {
  * Returns the number `num` modulo `range` in such a way so it lies within `range[0]` and `range[1]`.
  * The returned value will always be smaller than `range[1]` unless `includeMax` is set to `true`.
  * @param {number} num
- * @param {number[]} range
+ * @param {readonly number[]} range
  * @param {boolean} [includeMax]
+ * @returns {number}
  */
 export function wrapNum(num, range, includeMax) {
 	const max = range[1],
@@ -97,9 +98,10 @@ export function formatNum(num, precision = 6) {
  * Returns `value` if it's a number (including `Infinity`), converts it if it's a numeric string, and returns
  * `NaN` for anything else, unlike `Number()`, which turns `''`, `null` and booleans into `0` or `1`.
  * @param {unknown} value
+ * @returns {number}
  */
 export function toNumber(value) {
-	return typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? +value : NaN;
+	return typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN;
 }
 
 const WHITESPACE_RE = /\s+/;

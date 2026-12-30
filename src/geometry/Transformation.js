@@ -56,9 +56,8 @@ export class Transformation {
 	 * @param {number} [scale]
 	 */
 	_transform(point, scale) {
-		scale ||= 1;
-		point.x = scale * (this._a * point.x + this._b);
-		point.y = scale * (this._c * point.y + this._d);
+		point.x = transformCoord(point.x, this._a, this._b, scale ?? 1);
+		point.y = transformCoord(point.y, this._c, this._d, scale ?? 1);
 		return point;
 	}
 
@@ -69,9 +68,30 @@ export class Transformation {
 	 * @param {number} [scale]
 	 */
 	untransform(point, scale) {
-		scale ||= 1;
 		return new Point(
-			(point.x / scale - this._b) / this._a,
-			(point.y / scale - this._d) / this._c);
+			untransformCoord(point.x, this._a, this._b, scale ?? 1),
+			untransformCoord(point.y, this._c, this._d, scale ?? 1));
 	}
+}
+
+/**
+ * @param {number} value
+ * @param {number} factor
+ * @param {number} offset
+ * @param {number} scale
+ * @returns {number}
+ */
+function transformCoord(value, factor, offset, scale) {
+	return (scale || 1) * (factor * value + offset);
+}
+
+/**
+ * @param {number} value
+ * @param {number} factor
+ * @param {number} offset
+ * @param {number} scale
+ * @returns {number}
+ */
+function untransformCoord(value, factor, offset, scale) {
+	return (value / (scale || 1) - offset) / factor;
 }

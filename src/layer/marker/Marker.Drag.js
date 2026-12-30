@@ -77,8 +77,8 @@ export class MarkerDrag extends Handler {
 		min = bounds.min._subtract(origin)._add(padding),
 		max = bounds.max._subtract(origin)._subtract(padding),
 		// how far the icon is past the padded bounds on each axis (0 if within)
-		dx = Math.max(iconPos.x - max.x, 0) + Math.min(iconPos.x - min.x, 0),
-		dy = Math.max(iconPos.y - max.y, 0) + Math.min(iconPos.y - min.y, 0);
+		dx = distanceOutside(iconPos.x, min.x, max.x),
+		dy = distanceOutside(iconPos.y, min.y, max.y);
 
 		if (dx || dy) {
 			// pan faster the deeper the icon goes into the padding, but not past maxBounds
@@ -190,4 +190,15 @@ export class MarkerDrag extends Handler {
 			}
 		}
 	}
+}
+
+/**
+ * How far a position is after `max` (positive) or before `min` (negative), or 0 between them.
+ * @param {number} pos
+ * @param {number} min
+ * @param {number} max
+ * @returns {number}
+ */
+function distanceOutside(pos, min, max) {
+	return Math.max(pos - max, 0) + Math.min(pos - min, 0);
 }

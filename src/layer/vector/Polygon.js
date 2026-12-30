@@ -171,7 +171,7 @@ export class Polygon extends Polyline {
 				const p1 = part[j],
 				p2 = part[k];
 
-				if (((p1.y > p.y) !== (p2.y > p.y)) && (p.x < (p2.x - p1.x) * (p.y - p1.y) / (p2.y - p1.y) + p1.x)) {
+				if (crossesLevel(p.y, p1.y, p2.y) && (p.x < (p2.x - p1.x) * (p.y - p1.y) / (p2.y - p1.y) + p1.x)) {
 					inside = !inside;
 				}
 			}
@@ -181,4 +181,15 @@ export class Polygon extends Polyline {
 		return inside || super._containsPoint(p, true);
 	}
 
+}
+
+/**
+ * Whether a horizontal ray at `y` can cross an edge between `y1` and `y2`; it hits a shared corner of two edges once.
+ * @param {number} y
+ * @param {number} y1
+ * @param {number} y2
+ * @returns {boolean}
+ */
+function crossesLevel(y, y1, y2) {
+	return (y1 > y) !== (y2 > y);
 }

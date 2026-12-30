@@ -154,8 +154,17 @@ export function getScale(element) {
 	const rect = element.getBoundingClientRect();
 
 	return {
-		x: rect.width / element.offsetWidth || 1,
-		y: rect.height / element.offsetHeight || 1,
+		x: scaleFactor(rect.width, element.offsetWidth),
+		y: scaleFactor(rect.height, element.offsetHeight),
 		boundingClientRect: rect
 	};
+}
+
+/**
+ * @param {number} size the size on the page
+ * @param {number} offsetSize the size in the layout, rounded to a whole number
+ * @returns {number}
+ */
+function scaleFactor(size, offsetSize) {
+	return size / offsetSize || 1;
 }

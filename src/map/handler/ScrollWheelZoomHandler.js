@@ -1,5 +1,6 @@
 import {Handler} from '../../core/Handler.js';
 import * as DomEvent from '../../dom/DomEvent.js';
+import {binaryLog} from '../../geo/crs/CRS.js';
 
 /** Zooms with the mouse scroll wheel (`map.scrollWheelZoom`), enabled by default. */
 export class ScrollWheelZoomHandler extends Handler {
@@ -51,7 +52,7 @@ export class ScrollWheelZoomHandler extends Handler {
 
 		// map the delta with a sigmoid function to -4..4 range leaning on -1..1
 		const d2 = this._delta / (map.options.wheelPxPerZoomLevel * 4),
-		d3 = 4 * Math.log(2 / (1 + Math.exp(-Math.abs(d2)))) / Math.LN2,
+		d3 = wheelZoomLevels(d2),
 		d4 = snap ? Math.ceil(d3 / snap) * snap : d3,
 		// with reduced motion, only zooms by up to one level are animated, so a hard scroll is capped to that
 		d5 = map._prefersReducedMotion() ? Math.min(d4, 1) : d4,
@@ -69,4 +70,16 @@ export class ScrollWheelZoomHandler extends Handler {
 			map.setZoomAround(map.pointerEventToContainerPoint(this._lastEvent), zoom + delta, options);
 		}
 	}
+}
+
+/**
+ * Maps a wheel delta to the number of zoom levels, from 0 to 4 but leaning on 0 to 1, with a sigmoid function.
+ * @param {number} delta
+ * @returns {number}
+ */
+function wheelZoomLevels(delta) {
+	const rest = Math.exp(-Math.abs(delta));
+	const factor = 2 / (1 + rest);
+	const levels = binaryLog(factor);
+	return 4 * levels;
 }

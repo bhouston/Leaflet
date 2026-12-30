@@ -322,22 +322,9 @@ export class Popup extends DivOverlay {
 		padding = new Point(this.options.autoPanPadding),
 		paddingTL = new Point(this.options.autoPanPaddingTopLeft ?? padding),
 		paddingBR = new Point(this.options.autoPanPaddingBottomRight ?? padding),
-		size = map.getSize();
-		let dx = 0,
-		dy = 0;
-
-		if (containerPos.x + containerWidth + paddingBR.x > size.x) { // right
-			dx = containerPos.x + containerWidth - size.x + paddingBR.x;
-		}
-		if (containerPos.x - dx - paddingTL.x < 0) { // left
-			dx = containerPos.x - paddingTL.x;
-		}
-		if (containerPos.y + containerHeight + paddingBR.y > size.y) { // bottom
-			dy = containerPos.y + containerHeight - size.y + paddingBR.y;
-		}
-		if (containerPos.y - dy - paddingTL.y < 0) { // top
-			dy = containerPos.y - paddingTL.y;
-		}
+		size = map.getSize(),
+		dx = panIntoView(containerPos.x, containerWidth, size.x, paddingTL.x, paddingBR.x),
+		dy = panIntoView(containerPos.y, containerHeight, size.y, paddingTL.y, paddingBR.y);
 
 		if (dx || dy) {
 			// Track that we're autopanning, as this function will be re-ran on moveend
@@ -356,4 +343,25 @@ export class Popup extends DivOverlay {
 		return new Point(this._source?._getPopupAnchor ? this._source._getPopupAnchor() : [0, 0]);
 	}
 
+}
+
+/**
+ * How far to pan the map along one axis to show a popup, which starts at `start`, with padding around it.
+ * If there isn't enough room, the start of the popup is shown.
+ * @param {number} start
+ * @param {number} length
+ * @param {number} size the size of the map
+ * @param {number} paddingStart
+ * @param {number} paddingEnd
+ * @returns {number}
+ */
+function panIntoView(start, length, size, paddingStart, paddingEnd) {
+	let d = 0;
+	if (start + length + paddingEnd > size) { // right or bottom
+		d = start + length - size + paddingEnd;
+	}
+	if (start - d - paddingStart < 0) { // left or top
+		d = start - paddingStart;
+	}
+	return d;
 }

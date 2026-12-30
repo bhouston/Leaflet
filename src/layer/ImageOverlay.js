@@ -289,12 +289,13 @@ export class ImageOverlay extends Layer {
 		padding = this.options.padding,
 		viewMin = map.containerPointToLayerPoint(size.multiplyBy(-padding)).round(),
 		viewMax = viewMin.add(size.multiplyBy(1 + 2 * padding)).round(),
-		clipMin = new Point(Math.max(min.x, viewMin.x), Math.max(min.y, viewMin.y)),
-		clipMax = new Point(Math.min(max.x, viewMax.x), Math.min(max.y, viewMax.y));
+		clipX = clipRange(min.x, max.x, viewMin.x, viewMax.x),
+		clipY = clipRange(min.y, max.y, viewMin.y, viewMax.y),
+		clipMin = new Point(clipX.start, clipY.start);
 
 		DomUtil.setPosition(clip, clipMin);
-		clip.style.width  = `${Math.max(0, clipMax.x - clipMin.x)}px`;
-		clip.style.height = `${Math.max(0, clipMax.y - clipMin.y)}px`;
+		clip.style.width  = `${clipX.size}px`;
+		clip.style.height = `${clipY.size}px`;
 
 		DomUtil.setPosition(image, min.subtract(clipMin), true);
 		image.style.width  = `${max.x - min.x}px`;
@@ -330,4 +331,17 @@ export class ImageOverlay extends Layer {
 	_togglesPopupOnClick() {
 		return false;
 	}
+}
+
+/**
+ * The part of the range from `min` to `max` that is in the view.
+ * @param {number} min
+ * @param {number} max
+ * @param {number} viewMin
+ * @param {number} viewMax
+ * @returns {{start: number, size: number}}
+ */
+function clipRange(min, max, viewMin, viewMax) {
+	const start = Math.max(min, viewMin);
+	return {start, size: Math.max(0, Math.min(max, viewMax) - start)};
 }

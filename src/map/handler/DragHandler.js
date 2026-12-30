@@ -128,7 +128,7 @@ export class DragHandler extends Handler {
 	 * @param {number} threshold
 	 */
 	_viscousLimit(value, threshold) {
-		return value - (value - threshold) * this._viscosity;
+		return applyViscosity(value, threshold, this._viscosity);
 	}
 
 	_onPreDragLimit() {
@@ -210,4 +210,15 @@ export class DragHandler extends Handler {
 			}
 		}
 	}
+}
+
+/**
+ * Slows down a drag beyond a threshold; with a viscosity of 1 it stops there.
+ * @param {number} value
+ * @param {number} threshold
+ * @param {number} viscosity
+ * @returns {number}
+ */
+function applyViscosity(value, threshold, viscosity) {
+	return value - (value - threshold) * viscosity;
 }

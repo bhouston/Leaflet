@@ -252,10 +252,7 @@ export class Point {
 	distanceTo(point) {
 		point = new Point(point);
 
-		const x = point.x - this.x,
-		y = point.y - this.y;
-
-		return Math.sqrt(x * x + y * y);
+		return length(point.x - this.x, point.y - this.y);
 	}
 
 	/**
@@ -265,8 +262,7 @@ export class Point {
 	equals(point) {
 		point = new Point(point);
 
-		return point.x === this.x &&
-		       point.y === this.y;
+		return samePosition(this, point);
 	}
 
 	/**
@@ -277,12 +273,41 @@ export class Point {
 	contains(point) {
 		point = new Point(point);
 
-		return Math.abs(point.x) <= Math.abs(this.x) &&
-		       Math.abs(point.y) <= Math.abs(this.y);
+		return fits(this, point);
 	}
 
 	/** Returns a string representation of the point for debugging purposes. */
 	toString() {
 		return `Point(${Util.formatNum(this.x)}, ${Util.formatNum(this.y)})`;
 	}
+}
+
+/**
+ * @param {number} x
+ * @param {number} y
+ * @returns {number}
+ */
+function length(x, y) {
+	return Math.sqrt(x * x + y * y);
+}
+
+/**
+ * @param {{x: number, y: number}} p1
+ * @param {{x: number, y: number}} p2
+ * @returns {boolean}
+ */
+function samePosition(p1, p2) {
+	return p2.x === p1.x &&
+	       p2.y === p1.y;
+}
+
+/**
+ * Whether both coordinates of `inner` are at most those of `outer`, in absolute values.
+ * @param {{x: number, y: number}} outer
+ * @param {{x: number, y: number}} inner
+ * @returns {boolean}
+ */
+function fits(outer, inner) {
+	return Math.abs(inner.x) <= Math.abs(outer.x) &&
+	       Math.abs(inner.y) <= Math.abs(outer.y);
 }

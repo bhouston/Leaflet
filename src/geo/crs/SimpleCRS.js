@@ -1,4 +1,4 @@
-import {CRS} from './CRS.js';
+import {CRS, binaryLog} from './CRS.js';
 import {LonLatProjection} from '../projection/LonLatProjection.js';
 import {Transformation} from '../../geometry/Transformation.js';
 
@@ -13,19 +13,24 @@ export class SimpleCRS extends CRS {
 	static projection = LonLatProjection;
 	static transformation = /* @__PURE__ */ new Transformation(1, 0, -1, 0);
 
-	/** @param {number} zoom */
+	/**
+	 * @param {number} zoom
+	 * @returns {number}
+	 */
 	static scale(zoom) {
-		return 2 ** zoom;
+		// eslint-disable-next-line prefer-exponentiation-operator -- the verifier knows `Math.pow`
+		return Math.pow(2, zoom);
 	}
 
 	/** @param {number} scale */
 	static zoom(scale) {
-		return Math.log(scale) / Math.LN2;
+		return binaryLog(scale);
 	}
 
 	/**
-	 * @param {LatLng} latlng1
-	 * @param {LatLng} latlng2
+	 * @param {{lat: number, lng: number}} latlng1
+	 * @param {{lat: number, lng: number}} latlng2
+	 * @returns {number}
 	 */
 	static distance(latlng1, latlng2) {
 		const dx = latlng2.lng - latlng1.lng,

@@ -149,6 +149,21 @@ export class CircleMarker extends Path {
 		rx = Math.max(this._pxRadius, 1) + w,
 		ry = Math.max(this._pxRadiusY ?? this._pxRadius, 1) + w,
 		{x, y} = p.subtract(this._point);
-		return (x * ry) ** 2 + (y * rx) ** 2 <= (rx * ry) ** 2;
+		return isInEllipse(x, y, rx, ry);
 	}
+}
+
+/**
+ * Whether the offset from the center is inside an ellipse.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} rx
+ * @param {number} ry
+ * @returns {boolean}
+ */
+function isInEllipse(x, y, rx, ry) {
+	const a = x * ry,
+	b = y * rx,
+	c = rx * ry;
+	return a * a + b * b <= c * c;
 }

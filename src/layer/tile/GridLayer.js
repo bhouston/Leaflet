@@ -428,7 +428,7 @@ export class GridLayer extends Layer {
 
 		for (const z of Object.keys(this._levels).map(Number)) {
 			if (this._levels[z].el.children.length || z === zoom) {
-				this._levels[z].el.style.zIndex = `${maxZoom - Math.abs(zoom - z)}`;
+				this._levels[z].el.style.zIndex = `${levelZIndex(maxZoom, zoom, z)}`;
 				this._onUpdateLevel(z);
 			} else {
 				this._removeLevel(z);
@@ -442,7 +442,7 @@ export class GridLayer extends Layer {
 			level = this._levels[zoom] = /** @type {GridLevel} */ ({});
 
 			level.el = DomUtil.create('div', 'leaflet-tile-container leaflet-zoom-animated', this._container);
-			level.el.style.zIndex = `${maxZoom}`;
+			level.el.style.zIndex = `${levelZIndex(maxZoom, zoom, zoom)}`;
 
 			level.origin = map.project(map.unproject(map.getPixelOrigin()), zoom).round();
 			level.zoom = zoom;
@@ -549,8 +549,8 @@ export class GridLayer extends Layer {
 	 */
 	_retainParent(x, y, z, minZoom) {
 		for (z--; z >= minZoom; z--) {
-			x = Math.floor(x / 2);
-			y = Math.floor(y / 2);
+			x = parentTile(x);
+			y = parentTile(y);
 			if (this._retain(x, y, z)) { return true; }
 		}
 		return false;
@@ -605,24 +605,13 @@ export class GridLayer extends Layer {
 
 	/** @param {number} zoom */
 	_clampZoom(zoom) {
-		const options = this.options;
-
-		if (undefined !== options.minNativeZoom && zoom < options.minNativeZoom) {
-			return options.minNativeZoom;
-		}
-
-		if (undefined !== options.maxNativeZoom && options.maxNativeZoom < zoom) {
-			return options.maxNativeZoom;
-		}
-
-		return zoom;
+		return clampToRange(zoom, this.options.minNativeZoom, this.options.maxNativeZoom);
 	}
 
 	/** @param {number} zoom */
 	_getTileZoom(zoom) {
 		const {minZoom, maxZoom = Infinity} = this.options;
-		if (zoom < minZoom || zoom > maxZoom) { return undefined; }
-		return this._clampZoom(Math.round(zoom));
+		return isInRange(zoom, minZoom, maxZoom) ? this._clampZoom(Math.round(zoom)) : undefined;
 	}
 
 	/**
@@ -1044,11 +1033,73 @@ export class GridLayer extends Layer {
 	_pxBoundsToTileRange(bounds) {
 		const tileSize = this.getTileSize();
 		return new Bounds(
-			bounds.min.unscaleBy(tileSize).floor(),
-			bounds.max.unscaleBy(tileSize).ceil().subtract([1, 1]));
+			[firstTile(bounds.min.x, tileSize.x), firstTile(bounds.min.y, tileSize.y)],
+			[lastTile(bounds.max.x, tileSize.x), lastTile(bounds.max.y, tileSize.y)]);
 	}
 
 	_noTilesToLoad() {
 		return Object.values(this._tiles).every(t => t.loaded);
 	}
+}
+
+/**
+ * The stacking order of the tiles of zoom level `z`: the closer to the current level, the higher.
+ * @param {number} maxZoom
+ * @param {number} zoom the current level
+ * @param {number} z
+ * @returns {number}
+ */
+function levelZIndex(maxZoom, zoom, z) {
+	return maxZoom - Math.abs(zoom - z);
+}
+
+/**
+ * @param {number} zoom
+ * @param {number} [min]
+ * @param {number} [max]
+ * @returns {number}
+ */
+function clampToRange(zoom, min, max) {
+	if (min !== undefined && zoom < min) { return min; }
+	if (max !== undefined && max < zoom) { return max; }
+	return zoom;
+}
+
+/**
+ * @param {number} zoom
+ * @param {number} min
+ * @param {number} max
+ * @returns {boolean}
+ */
+function isInRange(zoom, min, max) {
+	return !(zoom < min || zoom > max);
+}
+
+/**
+ * The first tile of the given size that contains pixels after `min`.
+ * @param {number} min
+ * @param {number} size
+ * @returns {number}
+ */
+function firstTile(min, size) {
+	return Math.floor(min / size);
+}
+
+/**
+ * The last tile of the given size that contains pixels before `max`.
+ * @param {number} max
+ * @param {number} size
+ * @returns {number}
+ */
+function lastTile(max, size) {
+	return Math.ceil(max / size) - 1;
+}
+
+/**
+ * The tile at the previous zoom level that covers this one.
+ * @param {number} x
+ * @returns {number}
+ */
+function parentTile(x) {
+	return Math.floor(x / 2);
 }

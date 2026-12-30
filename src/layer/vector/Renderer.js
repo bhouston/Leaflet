@@ -124,3 +124,12 @@ export class Renderer extends BlanketOverlay {
 	_update() {}
 
 }
+
+/**
+ * The radius to draw for a circle: a whole number of at least one pixel.
+ * @param {number} radius
+ * @returns {number}
+ */
+export function drawnRadius(radius) {
+	return Math.max(Math.round(radius), 1);
+}

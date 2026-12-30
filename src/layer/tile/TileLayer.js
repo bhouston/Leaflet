@@ -143,7 +143,7 @@ export class TileLayer extends GridLayer {
 
 			// each zoom now loads the server's next zoom, so the layer stops one zoom earlier; with zoomReverse, the
 			// URL zoom is `maxZoom - zoom`, so lowering maxZoom already moves it
-			opts.maxZoom = Math.max(opts.minZoom, opts.maxZoom - 1);
+			opts.maxZoom = retinaMaxZoom(opts.minZoom, opts.maxZoom);
 			if (!opts.zoomReverse) { opts.zoomOffset++; }
 
 			opts.minZoom = Math.max(0, opts.minZoom);
@@ -279,17 +279,13 @@ export class TileLayer extends GridLayer {
 		zoomReverse = this.options.zoomReverse,
 		zoomOffset = this.options.zoomOffset;
 
-		if (zoomReverse) {
-			zoom = maxZoom - zoom;
-		}
-
-		return zoom + zoomOffset;
+		return zoomForUrl(zoom, maxZoom, zoomReverse, zoomOffset);
 	}
 
 	/** @param {Point} tilePoint */
 	_getSubdomain(tilePoint) {
 		const {subdomains} = this.options;
-		return subdomains?.[Math.abs(tilePoint.x + tilePoint.y) % subdomains.length];
+		return subdomains?.[subdomainIndex(tilePoint.x, tilePoint.y, subdomains.length)];
 	}
 
 	// stops loading all tiles in the background layer
@@ -334,4 +330,39 @@ export class TileLayer extends GridLayer {
 	_clampZoom(zoom) {
 		return Math.round(super._clampZoom(zoom));
 	}
+}
+
+/**
+ * The last zoom level of a layer whose tiles come from the next zoom level of the server.
+ * @param {number} minZoom
+ * @param {number} maxZoom
+ * @returns {number}
+ */
+function retinaMaxZoom(minZoom, maxZoom) {
+	return Math.max(minZoom, maxZoom - 1);
+}
+
+/**
+ * @param {number} zoom
+ * @param {number} maxZoom
+ * @param {boolean} zoomReverse
+ * @param {number} zoomOffset
+ * @returns {number}
+ */
+function zoomForUrl(zoom, maxZoom, zoomReverse, zoomOffset) {
+	if (zoomReverse) {
+		zoom = maxZoom - zoom;
+	}
+	return zoom + zoomOffset;
+}
+
+/**
+ * Spreads neighboring tiles over the subdomains.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} count
+ * @returns {number}
+ */
+function subdomainIndex(x, y, count) {
+	return Math.abs(x + y) % count;
 }

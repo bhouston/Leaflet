@@ -186,7 +186,17 @@ export class Path extends Layer {
 
 	_clickTolerance() {
 		// used when doing hit detection for Canvas layers
-		return (this.options.stroke ? this.options.weight / 2 || 0 : 0) +
-		  (/** @type {Partial<CanvasOptions>} */ (this._renderer.options).tolerance || 0);
+		return clickTolerance(this.options.stroke, this.options.weight,
+			/** @type {Partial<CanvasOptions>} */ (this._renderer.options).tolerance);
 	}
+}
+
+/**
+ * @param {boolean} stroke
+ * @param {number} weight
+ * @param {number} [tolerance]
+ * @returns {number}
+ */
+function clickTolerance(stroke, weight, tolerance) {
+	return (stroke ? weight / 2 || 0 : 0) + (tolerance || 0);
 }

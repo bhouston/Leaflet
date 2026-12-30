@@ -105,8 +105,8 @@ export class Bounds {
 	 */
 	getCenter(round) {
 		return new Point(
-			(this.min.x + this.max.x) / 2,
-			(this.min.y + this.max.y) / 2, round);
+			middle(this.min.x, this.max.x),
+			middle(this.min.y, this.max.y), round);
 	}
 
 	/** Returns the bottom-left point of the bounds. */
@@ -147,10 +147,8 @@ export class Bounds {
 			({min, max} = new Bounds(obj));
 		}
 
-		return (min.x >= this.min.x) &&
-		       (max.x <= this.max.x) &&
-		       (min.y >= this.min.y) &&
-		       (max.y <= this.max.y);
+		return rangeContains(this.min.x, this.max.x, min.x, max.x) &&
+		       rangeContains(this.min.y, this.max.y, min.y, max.y);
 	}
 
 	/**
@@ -165,8 +163,8 @@ export class Bounds {
 		max = this.max,
 		min2 = bounds.min,
 		max2 = bounds.max,
-		xIntersects = (max2.x >= min.x) && (min2.x <= max.x),
-		yIntersects = (max2.y >= min.y) && (min2.y <= max.y);
+		xIntersects = rangesIntersect(min.x, max.x, min2.x, max2.x),
+		yIntersects = rangesIntersect(min.y, max.y, min2.y, max2.y);
 
 		return xIntersects && yIntersects;
 	}
@@ -183,8 +181,8 @@ export class Bounds {
 		max = this.max,
 		min2 = bounds.min,
 		max2 = bounds.max,
-		xOverlaps = Math.max(min.x, min2.x) < Math.min(max.x, max2.x),
-		yOverlaps = Math.max(min.y, min2.y) < Math.min(max.y, max2.y);
+		xOverlaps = rangesOverlap(min.x, max.x, min2.x, max2.x),
+		yOverlaps = rangesOverlap(min.y, max.y, min2.y, max2.y);
 
 		return xOverlaps && yOverlaps;
 	}
@@ -203,8 +201,8 @@ export class Bounds {
 	pad(bufferRatio) {
 		const min = this.min,
 		max = this.max,
-		heightBuffer = Math.abs(min.x - max.x) * bufferRatio,
-		widthBuffer = Math.abs(min.y - max.y) * bufferRatio;
+		heightBuffer = bufferSize(min.x, max.x, bufferRatio),
+		widthBuffer = bufferSize(min.y, max.y, bufferRatio);
 
 
 		return new Bounds(
@@ -233,4 +231,63 @@ export class Bounds {
  */
 function isPointExpression(obj) {
 	return obj instanceof Point || (Array.isArray(obj) ? obj.length > 0 && typeof obj[0] !== 'object' : 'x' in obj);
+}
+
+// calculations on one axis, shared with `LatLngBounds`
+
+/**
+ * Whether the first range contains the second one.
+ * @param {number} min
+ * @param {number} max
+ * @param {number} min2
+ * @param {number} max2
+ * @returns {boolean}
+ */
+export function rangeContains(min, max, min2, max2) {
+	return min2 >= min && max2 <= max;
+}
+
+/**
+ * Whether two ranges have at least one value in common.
+ * @param {number} min
+ * @param {number} max
+ * @param {number} min2
+ * @param {number} max2
+ * @returns {boolean}
+ */
+export function rangesIntersect(min, max, min2, max2) {
+	return max2 >= min && min2 <= max;
+}
+
+/**
+ * Whether two ranges have more than one value in common.
+ * @param {number} min
+ * @param {number} max
+ * @param {number} min2
+ * @param {number} max2
+ * @returns {boolean}
+ */
+export function rangesOverlap(min, max, min2, max2) {
+	return Math.max(min, min2) < Math.min(max, max2);
+}
+
+/**
+ * The middle of a range.
+ * @param {number} min
+ * @param {number} max
+ * @returns {number}
+ */
+export function middle(min, max) {
+	return (min + max) * 0.5;
+}
+
+/**
+ * How far `pad` moves both edges of a range outwards, or inwards if negative.
+ * @param {number} min
+ * @param {number} max
+ * @param {number} ratio
+ * @returns {number}
+ */
+export function bufferSize(min, max, ratio) {
+	return Math.abs(min - max) * ratio;
 }

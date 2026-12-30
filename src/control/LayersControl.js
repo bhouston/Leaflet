@@ -62,7 +62,7 @@ const defaultOptions = {
 	 * @returns {number}
 	 */
 	sortFunction(layerA, layerB, nameA, nameB) {
-		return nameA < nameB ? -1 : (nameB < nameA ? 1 : 0);
+		return compareNames(nameA, nameB);
 	}
 };
 
@@ -476,9 +476,7 @@ export class LayersControl extends Control {
 
 		for (const [input, layer] of this._layerControlInputs) {
 			const options = /** @type {{minZoom?: number, maxZoom?: number}} */ (layer.options);
-			input.disabled = (options.minZoom !== undefined && zoom < options.minZoom) ||
-			                 (options.maxZoom !== undefined && zoom > options.maxZoom);
-
+			input.disabled = isOutsideZoomRange(zoom, options.minZoom, options.maxZoom);
 		}
 	}
 
@@ -499,4 +497,24 @@ export class LayersControl extends Control {
 			this._preventClick = false;
 		});
 	}
+}
+
+/**
+ * @param {string} nameA
+ * @param {string} nameB
+ * @returns {number}
+ */
+function compareNames(nameA, nameB) {
+	return nameA < nameB ? -1 : (nameB < nameA ? 1 : 0);
+}
+
+/**
+ * @param {number} zoom
+ * @param {number} [minZoom]
+ * @param {number} [maxZoom]
+ * @returns {boolean}
+ */
+function isOutsideZoomRange(zoom, minZoom, maxZoom) {
+	return (minZoom !== undefined && zoom < minZoom) ||
+	       (maxZoom !== undefined && zoom > maxZoom);
 }

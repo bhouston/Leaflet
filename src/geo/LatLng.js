@@ -147,11 +147,7 @@ export class LatLng {
 
 		obj = new LatLng(obj);
 
-		const margin = Math.max(
-			Math.abs(this.lat - obj.lat),
-			Math.abs(this.lng - obj.lng));
-
-		return margin <= (maxMargin ?? 1.0E-9);
+		return withinMargin(this, obj, maxMargin ?? 1.0E-9);
 	}
 
 	/**
@@ -182,7 +178,7 @@ export class LatLng {
 	 */
 	toBounds(sizeInMeters) {
 		const latAccuracy = 180 * sizeInMeters / 40075017,
-		lngAccuracy = latAccuracy / Math.cos((Math.PI / 180) * this.lat);
+		lngAccuracy = toLngAccuracy(latAccuracy, Math.cos((Math.PI / 180) * this.lat));
 
 		return new LatLngBounds(
 			[this.lat - latAccuracy, this.lng - lngAccuracy],
@@ -215,7 +211,41 @@ export function haversineDistance(latlng1, latlng2, R) {
 	sinDLat = Math.sin((latlng2.lat - latlng1.lat) * rad / 2),
 	sinDLon = Math.sin((latlng2.lng - latlng1.lng) * rad / 2),
 	// clamp, since rounding can push this slightly above 1 for antipodal points and make `sqrt(1 - a)` NaN
-	a = Math.min(sinDLat * sinDLat + Math.cos(lat1) * Math.cos(lat2) * sinDLon * sinDLon, 1),
-	c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-	return R * c;
+	a = Math.min(sinDLat * sinDLat + Math.cos(lat1) * Math.cos(lat2) * sinDLon * sinDLon, 1);
+	return R * centralAngle(a);
+}
+
+/**
+ * Whether two positions are at most `margin` degrees apart in both directions.
+ * @param {{lat: number, lng: number}} a
+ * @param {{lat: number, lng: number}} b
+ * @param {number} margin
+ * @returns {boolean}
+ */
+function withinMargin(a, b, margin) {
+	return Math.max(
+		Math.abs(a.lat - b.lat),
+		Math.abs(a.lng - b.lng)) <= margin;
+}
+
+/**
+ * The longitude difference that covers the same distance as a latitude difference, given the cosine of the latitude.
+ * @param {number} latAccuracy
+ * @param {number} cosLat
+ * @returns {number}
+ */
+function toLngAccuracy(latAccuracy, cosLat) {
+	return latAccuracy / cosLat;
+}
+
+/**
+ * The angle with the given haversine, in radians.
+ * @param {number} a
+ * @returns {number}
+ */
+function centralAngle(a) {
+	const y = Math.sqrt(a);
+	const x = Math.sqrt(1 - a);
+	const halfAngle = Math.atan2(y, x);
+	return 2 * halfAngle;
 }

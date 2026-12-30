@@ -201,6 +201,21 @@ export function clipSegment(a, b, bounds, useLastCode, round) {
  * @param {boolean} [round]
  */
 export function _getEdgeIntersection(a, b, code, bounds, round) {
+	const {x, y} = edgeIntersection(a, b, code, bounds);
+	return new Point(x, y, round);
+}
+
+/** @typedef {{min: {x: number, y: number}, max: {x: number, y: number}}} Box the corners of non-empty `Bounds` */
+
+/**
+ * Where the line from `a` to `b` crosses the edge of the bounds that comes first in the given bit code.
+ * @param {{x: number, y: number}} a
+ * @param {{x: number, y: number}} b
+ * @param {number} code
+ * @param {Box} bounds
+ * @returns {{x: number, y: number}}
+ */
+function edgeIntersection(a, b, code, bounds) {
 	const dx = b.x - a.x,
 	dy = b.y - a.y,
 	min = bounds.min,
@@ -224,12 +239,14 @@ export function _getEdgeIntersection(a, b, code, bounds, round) {
 		y = a.y + dy * (min.x - a.x) / dx;
 	}
 
-	return new Point(x, y, round);
+	return {x, y};
 }
 
 /**
- * @param {Point} p
- * @param {Bounds} bounds
+ * The outcode of the point: 1 is left of the bounds, 2 is right, 4 is below the minimum `y` and 8 is above the maximum.
+ * @param {{x: number, y: number}} p
+ * @param {Box} bounds
+ * @returns {number}
  */
 export function _getBitCode(p, bounds) {
 	let code = 0;
@@ -251,8 +268,9 @@ export function _getBitCode(p, bounds) {
 
 // square distance (to avoid unnecessary Math.sqrt calls)
 /**
- * @param {Point} p1
- * @param {Point} p2
+ * @param {{x: number, y: number}} p1
+ * @param {{x: number, y: number}} p2
+ * @returns {number}
  */
 function _sqDist(p1, p2) {
 	const dx = p2.x - p1.x,
@@ -284,29 +302,28 @@ function _sqDist(p1, p2) {
  * @param {boolean} [sqDist]
  */
 export function _sqClosestPointOnSegment(p, p1, p2, sqDist) {
-	let x = p1.x,
-	y = p1.y,
-	dx = p2.x - x,
-	dy = p2.y - y,
-	t;
-	const dot = dx * dx + dy * dy;
-
-	if (dot > 0) {
-		t = ((p.x - x) * dx + (p.y - y) * dy) / dot;
-
-		if (t > 1) {
-			x = p2.x;
-			y = p2.y;
-		} else if (t > 0) {
-			x += dx * t;
-			y += dy * t;
-		}
-	}
+	let dx = p2.x - p1.x,
+	dy = p2.y - p1.y;
+	const dot = dx * dx + dy * dy,
+	{x, y} = pointOnSegment(dot > 0 ? ((p.x - p1.x) * dx + (p.y - p1.y) * dy) / dot : 0, p1, p2);
 
 	dx = p.x - x;
 	dy = p.y - y;
 
 	return sqDist ? dx * dx + dy * dy : new Point(x, y);
+}
+
+/**
+ * The point at the relative position `t` between `p1` (0) and `p2` (1), without leaving the segment.
+ * @param {number} t
+ * @param {{x: number, y: number}} p1
+ * @param {{x: number, y: number}} p2
+ * @returns {{x: number, y: number}}
+ */
+function pointOnSegment(t, p1, p2) {
+	if (t > 1) { return {x: p2.x, y: p2.y}; }
+	if (t > 0) { return {x: p1.x + (p2.x - p1.x) * t, y: p1.y + (p2.y - p1.y) * t}; }
+	return {x: p1.x, y: p1.y};
 }
 
 
@@ -355,14 +372,25 @@ export function polylineCenter(latlngs, crs) {
 		if (dist > halfDist) {
 			const ratio = (dist - halfDist) / segDist;
 			center = new Point(
-				p2.x - ratio * (p2.x - p1.x),
-				p2.y - ratio * (p2.y - p1.y)
+				interpolateBack(p2.x, p1.x, ratio),
+				interpolateBack(p2.y, p1.y, ratio)
 			);
 			break;
 		}
 	}
 
 	return crs.unproject(center);
+}
+
+/**
+ * The coordinate at the given part of the way back from the end of a segment to its start.
+ * @param {number} end
+ * @param {number} start
+ * @param {number} ratio
+ * @returns {number}
+ */
+function interpolateBack(end, start, ratio) {
+	return end - ratio * (end - start);
 }
 
 // Projects the first ring of the given latlngs.

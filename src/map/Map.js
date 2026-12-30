@@ -10,7 +10,7 @@ import {stoppedEvents, clickDisabledElements, isClickDisabled, mapHandlingDisabl
 	disablePointerDetection, simulateDblclick}
 	from '../dom/DomEventUtil.js';
 import * as DomUtil from '../dom/DomUtil.js';
-import {PosAnimation} from '../dom/PosAnimation.js';
+import {PosAnimation, easeOut} from '../dom/PosAnimation.js';
 import {AttributionControl} from '../control/AttributionControl.js';
 import {ZoomControl} from '../control/ZoomControl.js';
 import {Popup} from '../layer/Popup.js';
@@ -1001,7 +1001,7 @@ export class LeafletMap extends Evented {
 			this._mapPane.classList.add('leaflet-pan-anim');
 
 			const newPos = this._getMapPanePos().subtract(offset).round();
-			this._panAnim.run(this._mapPane, newPos, options.duration || 0.25, options.easeLinearity);
+			this._panAnim.run(this._mapPane, newPos, panDuration(options.duration), options.easeLinearity);
 		} else {
 			this._rawPanBy(offset);
 			this._wrapWorldCopy();
@@ -1068,16 +1068,13 @@ export class LeafletMap extends Evented {
 		/** @param {number} s */
 		function u(s) { return w0 * (Math.cosh(r0) * Math.tanh(r0 + rho * s) - Math.sinh(r0)) / rho2; }
 
-		/** @param {number} t */
-		function easeOut(t) { return 1 - (1 - t) ** 1.5; }
-
 		const start = Date.now(),
 		S = (r(1) - r0) / rho,
-		duration = 1000 * (options.duration || Math.min(S * 0.8, options.maxDuration ?? Infinity));
+		duration = 1000 * flightDuration(S * 0.8, options.duration, options.maxDuration);
 
 		const frame = () => {
 			const t = (Date.now() - start) / duration,
-			s = easeOut(t) * S;
+			s = easeOut(t, 1.5) * S;
 
 			if (t <= 1) {
 				/** @type {number} */
@@ -1222,15 +1219,13 @@ export class LeafletMap extends Evented {
 		pixelCenter = this.project(this.getCenter()),
 		pixelPoint = this.project(latlng),
 		pixelBounds = this.getPixelBounds(),
-		paddedBounds = new Bounds([pixelBounds.min.add(paddingTL), pixelBounds.max.subtract(paddingBR)]),
-		paddedSize = paddedBounds.getSize();
+		paddedBounds = new Bounds([pixelBounds.min.add(paddingTL), pixelBounds.max.subtract(paddingBR)]);
 
 		if (!paddedBounds.contains(pixelPoint)) {
 			this._enforcingBounds = true;
-			const centerOffset = pixelPoint.subtract(paddedBounds.getCenter());
-			const offset = paddedBounds.extend(pixelPoint).getSize().subtract(paddedSize);
-			pixelCenter.x += centerOffset.x < 0 ? -offset.x : offset.x;
-			pixelCenter.y += centerOffset.y < 0 ? -offset.y : offset.y;
+			const {min, max} = paddedBounds;
+			pixelCenter.x += panInsideOffset(pixelPoint.x, min.x, max.x);
+			pixelCenter.y += panInsideOffset(pixelPoint.y, min.y, max.y);
 			this.panTo(this.unproject(pixelCenter), options);
 			this._enforcingBounds = false;
 		}
@@ -1835,8 +1830,8 @@ export class LeafletMap extends Evented {
 		boundsSize = new Bounds(corners.map(c => this.project(c, zoom))).getSize(),
 		snap = this.options.zoomSnap,
 		// padding larger than the map leaves no room: zoom out, not in
-		scalex = Math.max(size.x, 0) / boundsSize.x,
-		scaley = Math.max(size.y, 0) / boundsSize.y,
+		scalex = fitScale(size.x, boundsSize.x),
+		scaley = fitScale(size.y, boundsSize.y),
 		scale = inside ? Math.max(scalex, scaley) : Math.min(scalex, scaley);
 
 		zoom = this.getScaleZoom(scale, zoom);
@@ -1848,7 +1843,7 @@ export class LeafletMap extends Evented {
 			zoom = (inside ? Math.ceil(levels) : Math.floor(levels)) * snap;
 		}
 
-		return Math.max(min, Math.min(max, zoom));
+		return clamp(zoom, min, max);
 	}
 
 	/**
@@ -2779,7 +2774,7 @@ export class LeafletMap extends Evented {
 	_rebound(left, right) {
 		return left + right > 0 ?
 			Math.round(left - right) / 2 :
-			Math.max(0, Math.ceil(left)) - Math.max(0, Math.floor(right));
+			offsetToFit(left, right);
 	}
 
 	/** @param {number} zoom */
@@ -2790,7 +2785,7 @@ export class LeafletMap extends Evented {
 		if (snap) {
 			zoom = Math.round(zoom / snap) * snap;
 		}
-		return Math.max(min, Math.min(max, zoom));
+		return clamp(zoom, min, max);
 	}
 
 	_onPanTransitionStep() {
@@ -2988,3 +2983,65 @@ export class LeafletMap extends Evented {
 }
 
 export {LeafletMap as Map};
+
+/**
+ * @param {number} zoom
+ * @param {number} min
+ * @param {number} max
+ * @returns {number}
+ */
+function clamp(zoom, min, max) {
+	return Math.max(min, Math.min(max, zoom));
+}
+
+/**
+ * The scale at which bounds of the given size fit into the space that is left on one axis; without any space it's 0.
+ * @param {number} size
+ * @param {number} boundsSize
+ * @returns {number}
+ */
+function fitScale(size, boundsSize) {
+	return Math.max(size, 0) / boundsSize;
+}
+
+/**
+ * How far to move a view that fits into its limits, to get it inside them.
+ * @param {number} left how far the start of the view is before the start of the limits
+ * @param {number} right how far the end of the view is after the end of the limits
+ * @returns {number}
+ */
+function offsetToFit(left, right) {
+	return Math.max(0, Math.ceil(left)) - Math.max(0, Math.floor(right));
+}
+
+/**
+ * The duration of a pan in seconds.
+ * @param {number} [duration]
+ * @returns {number}
+ */
+function panDuration(duration) {
+	return duration || 0.25;
+}
+
+/**
+ * The duration of a flight in seconds. An explicit `duration` takes precedence over the maximum.
+ * @param {number} automatic
+ * @param {number} [duration]
+ * @param {number} [maxDuration]
+ * @returns {number}
+ */
+function flightDuration(automatic, duration, maxDuration) {
+	return duration || Math.min(automatic, maxDuration ?? Infinity);
+}
+
+/**
+ * How far to move a view to get a point inside its range, which is 0 for a point that is inside already.
+ * @param {number} point
+ * @param {number} min
+ * @param {number} max
+ * @returns {number}
+ */
+function panInsideOffset(point, min, max) {
+	const offset = Math.max(max, point) - Math.min(min, point) - (max - min);
+	return point < min ? -offset : offset;
+}

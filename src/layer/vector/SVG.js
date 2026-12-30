@@ -1,4 +1,4 @@
-import {Renderer} from './Renderer.js';
+import {Renderer, drawnRadius} from './Renderer.js';
 import * as DomUtil from '../../dom/DomUtil.js';
 import {splitWords, stamp} from '../../core/Util.js';
 
@@ -170,8 +170,8 @@ export class SVG extends Renderer {
 	/** @param {CircleMarker} layer */
 	_updateCircle(layer) {
 		const p = layer._point,
-		r = Math.max(Math.round(layer._pxRadius), 1),
-		r2 = Math.max(Math.round(layer._pxRadiusY ?? r), 1),
+		r = drawnRadius(layer._pxRadius),
+		r2 = drawnRadius(layer._pxRadiusY ?? r),
 		arc = `a${r},${r2} 0 1,0 `;
 
 		// drawing a circle with two half-arcs
@@ -234,9 +234,16 @@ export class SVG extends Renderer {
 // much faster than fractional numbers, and path strings with many vertices are rebuilt on every redraw.
 /** @param {number} v */
 function num(v) {
-	const n = Math.round(v * 10),
-	a = n < 0 ? -n : n,
+	return tenthsToString(Math.round(v * 10));
+}
+
+/**
+ * @param {number} n
+ * @returns {string}
+ */
+function tenthsToString(n) {
+	const a = n < 0 ? -n : n,
 	i = Math.floor(a / 10),
 	d = a - i * 10;
-	return (n < 0 ? '-' : '') + (d ? `${i}.${d}` : i);
+	return (n < 0 ? '-' : '') + (d ? `${i}.${d}` : `${i}`);
 }

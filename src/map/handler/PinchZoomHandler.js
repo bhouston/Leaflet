@@ -71,7 +71,7 @@ export class PinchZoomHandler extends Handler {
 		const map = this._map,
 		p1 = this._toContainerPoint(pointers[0]),
 		p2 = this._toContainerPoint(pointers[1]),
-		scale = p1.distanceTo(p2) / this._startDist;
+		scale = pinchScale(p1.distanceTo(p2), this._startDist);
 
 		/** @type {number} */
 		this._zoom = map.getScaleZoom(scale, this._startZoom);
@@ -134,4 +134,13 @@ export class PinchZoomHandler extends Handler {
 			map._resetView(this._center, zoom, false, map._moveEvent);
 		}
 	}
+}
+
+/**
+ * @param {number} dist the distance of the pointers
+ * @param {number} startDist the distance at the start
+ * @returns {number}
+ */
+function pinchScale(dist, startDist) {
+	return dist / startDist;
 }
