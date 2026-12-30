@@ -140,6 +140,8 @@ export class PinchZoomHandler extends Handler {
  * @param {number} dist the distance of the pointers
  * @param {number} startDist the distance at the start
  * @returns {number}
+ * @requires 0 <= dist && dist <= 1e6 && 1e-6 <= startDist && startDist <= 1e6
+ * @ensures finite: Number.isFinite(result)
  */
 function pinchScale(dist, startDist) {
 	return dist / startDist;

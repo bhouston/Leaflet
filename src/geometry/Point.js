@@ -286,6 +286,9 @@ export class Point {
  * @param {number} x
  * @param {number} y
  * @returns {number}
+ * @requires Number.isFinite(x) && Number.isFinite(y)
+ * @ensures valid: result >= 0
+ * @ensures zero: implies(x === 0 && y === 0, result === 0)
  */
 function length(x, y) {
 	return Math.sqrt(x * x + y * y);
@@ -295,6 +298,7 @@ function length(x, y) {
  * @param {{x: number, y: number}} p1
  * @param {{x: number, y: number}} p2
  * @returns {boolean}
+ * @ensures exact: result === (p1.x === p2.x && p1.y === p2.y)
  */
 function samePosition(p1, p2) {
 	return p2.x === p1.x &&
@@ -306,6 +310,8 @@ function samePosition(p1, p2) {
  * @param {{x: number, y: number}} outer
  * @param {{x: number, y: number}} inner
  * @returns {boolean}
+ * @ensures larger: implies(Math.abs(inner.x) > Math.abs(outer.x) || Math.abs(inner.y) > Math.abs(outer.y), !result)
+ * @ensures smaller: implies(Math.abs(inner.x) <= Math.abs(outer.x) && Math.abs(inner.y) <= Math.abs(outer.y), result)
  */
 function fits(outer, inner) {
 	return Math.abs(inner.x) <= Math.abs(outer.x) &&

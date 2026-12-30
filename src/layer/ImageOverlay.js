@@ -335,11 +335,18 @@ export class ImageOverlay extends Layer {
 
 /**
  * The part of the range from `min` to `max` that is in the view.
+ * @numeric int
  * @param {number} min
  * @param {number} max
  * @param {number} viewMin
  * @param {number} viewMax
  * @returns {{start: number, size: number}}
+ * @requires Math.abs(min) <= 1e12 && Math.abs(max) <= 1e12 && Math.abs(viewMin) <= 1e12 && Math.abs(viewMax) <= 1e12
+ * @requires min <= max && viewMin <= viewMax
+ * @ensures start: result.start >= min && result.start >= viewMin && (result.start === min || result.start === viewMin)
+ * @ensures size: result.size >= 0
+ * @ensures outside: implies(max < viewMin || viewMax < min, result.size === 0)
+ * @ensures inside: implies(viewMin <= min && max <= viewMax, result.size === max - min)
  */
 function clipRange(min, max, viewMin, viewMax) {
 	const start = Math.max(min, viewMin);

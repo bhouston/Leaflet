@@ -196,6 +196,10 @@ export class Path extends Layer {
  * @param {number} weight
  * @param {number} [tolerance]
  * @returns {number}
+ * @requires 0 <= weight && weight <= 1e6 && implies(tolerance !== undefined, tolerance >= 0 && tolerance <= 1e6)
+ * @ensures positive: result >= 0
+ * @ensures noStroke: implies(!stroke && tolerance === undefined, result === 0)
+ * @ensures stroke: implies(stroke && tolerance === undefined, result === weight / 2)
  */
 function clickTolerance(stroke, weight, tolerance) {
 	return (stroke ? weight / 2 || 0 : 0) + (tolerance || 0);

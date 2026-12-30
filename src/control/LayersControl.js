@@ -503,6 +503,8 @@ export class LayersControl extends Control {
  * @param {string} nameA
  * @param {string} nameB
  * @returns {number}
+ * @ensures same: (result === 0) === (nameA === nameB)
+ * @ensures order: implies(nameA < nameB, result < 0) && implies(nameB < nameA, result > 0)
  */
 function compareNames(nameA, nameB) {
 	return nameA < nameB ? -1 : (nameB < nameA ? 1 : 0);
@@ -513,6 +515,9 @@ function compareNames(nameA, nameB) {
  * @param {number} [minZoom]
  * @param {number} [maxZoom]
  * @returns {boolean}
+ * @ensures below: implies(minZoom !== undefined && zoom < minZoom, result)
+ * @ensures above: implies(maxZoom !== undefined && zoom > maxZoom, result)
+ * @ensures inside: implies((minZoom === undefined || minZoom <= zoom) && (maxZoom === undefined || zoom <= maxZoom), !result)
  */
 function isOutsideZoomRange(zoom, minZoom, maxZoom) {
 	return (minZoom !== undefined && zoom < minZoom) ||

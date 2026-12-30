@@ -289,6 +289,10 @@ export function getWheelDelta(e) {
  * @param {number} deltaMode 0 for pixels, 1 for lines or 2 for pages
  * @param {number} pixelRatio
  * @returns {number}
+ * @requires 0.1 <= pixelRatio && pixelRatio <= 10
+ * @ensures positive: 0.05 <= result && result <= 60
+ * @ensures lines: implies(deltaMode === 1, result === 20)
+ * @ensures pages: implies(deltaMode === 2, result === 60)
  */
 function pixelsPerDelta(deltaMode, pixelRatio) {
 	return deltaMode ? deltaMode === 1 ? 20 : 60 : 0.5 / pixelRatio;

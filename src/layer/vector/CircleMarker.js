@@ -160,6 +160,8 @@ export class CircleMarker extends Path {
  * @param {number} rx
  * @param {number} ry
  * @returns {boolean}
+ * @requires Math.abs(x) <= 1e9 && Math.abs(y) <= 1e9 && 1 <= rx && rx <= 1e9 && 1 <= ry && ry <= 1e9
+ * @ensures center: implies(x === 0 && y === 0, result)
  */
 function isInEllipse(x, y, rx, ry) {
 	const a = x * ry,

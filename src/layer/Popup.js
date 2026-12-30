@@ -348,12 +348,17 @@ export class Popup extends DivOverlay {
 /**
  * How far to pan the map along one axis to show a popup, which starts at `start`, with padding around it.
  * If there isn't enough room, the start of the popup is shown.
+ * @numeric int
  * @param {number} start
  * @param {number} length
  * @param {number} size the size of the map
  * @param {number} paddingStart
  * @param {number} paddingEnd
  * @returns {number}
+ * @requires Math.abs(start) <= 1e6 && 0 <= length && length <= 1e6 && 0 <= size && size <= 1e6 && 0 <= paddingStart && paddingStart <= 1e6 && 0 <= paddingEnd && paddingEnd <= 1e6
+ * @ensures start: start - result >= paddingStart
+ * @ensures end: implies(paddingStart + length + paddingEnd <= size, start - result + length + paddingEnd <= size)
+ * @ensures still: implies(start >= paddingStart && start + length + paddingEnd <= size, result === 0)
  */
 function panIntoView(start, length, size, paddingStart, paddingEnd) {
 	let d = 0;

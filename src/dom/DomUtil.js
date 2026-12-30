@@ -164,6 +164,10 @@ export function getScale(element) {
  * @param {number} size the size on the page
  * @param {number} offsetSize the size in the layout, rounded to a whole number
  * @returns {number}
+ * @requires 0 <= size && size <= 1e6 && 1 <= offsetSize && offsetSize <= 1e6
+ * @ensures finite: Number.isFinite(result)
+ * @ensures positive: result > 0
+ * @ensures empty: implies(size === 0, result === 1)
  */
 function scaleFactor(size, offsetSize) {
 	return size / offsetSize || 1;

@@ -129,6 +129,9 @@ export class Renderer extends BlanketOverlay {
  * The radius to draw for a circle: a whole number of at least one pixel.
  * @param {number} radius
  * @returns {number}
+ * @requires 0 <= radius && radius <= 1e9
+ * @ensures visible: result >= 1
+ * @ensures whole: implies(radius >= 1 && Number.isInteger(radius), result === radius)
  */
 export function drawnRadius(radius) {
 	return Math.max(Math.round(radius), 1);

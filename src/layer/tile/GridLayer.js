@@ -1044,10 +1044,14 @@ export class GridLayer extends Layer {
 
 /**
  * The stacking order of the tiles of zoom level `z`: the closer to the current level, the higher.
+ * @numeric int
  * @param {number} maxZoom
  * @param {number} zoom the current level
  * @param {number} z
  * @returns {number}
+ * @requires Math.abs(maxZoom) <= 1e6 && Math.abs(zoom) <= 1e6 && Math.abs(z) <= 1e6
+ * @ensures top: implies(z === zoom, result === maxZoom)
+ * @ensures below: implies(z !== zoom, result < maxZoom)
  */
 function levelZIndex(maxZoom, zoom, z) {
 	return maxZoom - Math.abs(zoom - z);
@@ -1058,6 +1062,11 @@ function levelZIndex(maxZoom, zoom, z) {
  * @param {number} [min]
  * @param {number} [max]
  * @returns {number}
+ * @requires !Number.isNaN(zoom) && implies(min !== undefined, !Number.isNaN(min)) && implies(max !== undefined, !Number.isNaN(max))
+ * @requires implies(min !== undefined && max !== undefined, min <= max)
+ * @ensures lower: implies(min !== undefined, result >= min)
+ * @ensures upper: implies(max !== undefined, result <= max)
+ * @ensures inside: implies((min === undefined || min <= zoom) && (max === undefined || zoom <= max), result === zoom)
  */
 function clampToRange(zoom, min, max) {
 	if (min !== undefined && zoom < min) { return min; }
@@ -1070,6 +1079,8 @@ function clampToRange(zoom, min, max) {
  * @param {number} min
  * @param {number} max
  * @returns {boolean}
+ * @requires !Number.isNaN(zoom) && !Number.isNaN(min) && !Number.isNaN(max)
+ * @ensures exact: result === (min <= zoom && zoom <= max)
  */
 function isInRange(zoom, min, max) {
 	return !(zoom < min || zoom > max);
@@ -1077,9 +1088,13 @@ function isInRange(zoom, min, max) {
 
 /**
  * The first tile of the given size that contains pixels after `min`.
+ * @numeric int
  * @param {number} min
  * @param {number} size
  * @returns {number}
+ * @requires Math.abs(min) <= 1e12 && 1 <= size && size <= 100000
+ * @ensures starts: result * size <= min
+ * @ensures closest: min < (result + 1) * size
  */
 function firstTile(min, size) {
 	return Math.floor(min / size);
@@ -1087,9 +1102,13 @@ function firstTile(min, size) {
 
 /**
  * The last tile of the given size that contains pixels before `max`.
+ * @numeric int
  * @param {number} max
  * @param {number} size
  * @returns {number}
+ * @requires Math.abs(max) <= 1e12 && 1 <= size && size <= 100000
+ * @ensures ends: (result + 1) * size >= max
+ * @ensures closest: result * size < max
  */
 function lastTile(max, size) {
 	return Math.ceil(max / size) - 1;
@@ -1097,8 +1116,11 @@ function lastTile(max, size) {
 
 /**
  * The tile at the previous zoom level that covers this one.
+ * @numeric int
  * @param {number} x
  * @returns {number}
+ * @requires Math.abs(x) <= 1e12
+ * @ensures covers: 2 * result <= x && x <= 2 * result + 1
  */
 function parentTile(x) {
 	return Math.floor(x / 2);

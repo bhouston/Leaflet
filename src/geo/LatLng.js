@@ -221,6 +221,9 @@ export function haversineDistance(latlng1, latlng2, R) {
  * @param {{lat: number, lng: number}} b
  * @param {number} margin
  * @returns {boolean}
+ * @requires margin >= 0 && Number.isFinite(a.lat) && Number.isFinite(a.lng)
+ * @ensures same: implies(a.lat === b.lat && a.lng === b.lng, result)
+ * @ensures exact: result === (Math.abs(a.lat - b.lat) <= margin && Math.abs(a.lng - b.lng) <= margin)
  */
 function withinMargin(a, b, margin) {
 	return Math.max(
@@ -233,6 +236,9 @@ function withinMargin(a, b, margin) {
  * @param {number} latAccuracy
  * @param {number} cosLat
  * @returns {number}
+ * @requires 0 <= latAccuracy && latAccuracy <= 180 && 0.000001 <= cosLat && cosLat <= 1
+ * @ensures valid: result >= 0
+ * @ensures equator: implies(cosLat === 1, result === latAccuracy)
  */
 function toLngAccuracy(latAccuracy, cosLat) {
 	return latAccuracy / cosLat;
@@ -242,10 +248,15 @@ function toLngAccuracy(latAccuracy, cosLat) {
  * The angle with the given haversine, in radians.
  * @param {number} a
  * @returns {number}
+ * @requires 0 <= a && a <= 1
+ * @ensures valid: !Number.isNaN(result)
  */
 function centralAngle(a) {
 	const y = Math.sqrt(a);
+	/** @assert y >= 0 */
 	const x = Math.sqrt(1 - a);
+	/** @assert x >= 0 */
 	const halfAngle = Math.atan2(y, x);
+	/** @assert -4 < halfAngle && halfAngle < 4 */
 	return 2 * halfAngle;
 }

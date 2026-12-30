@@ -56,6 +56,11 @@ export function clipPolygon(points, bounds, round) {
  * @param {number} edge
  * @param {{min: {x: number, y: number}, max: {x: number, y: number}}} bounds
  * @returns {boolean}
+ * @requires edge === 1 || edge === 2 || edge === 4 || edge === 8
+ * @ensures left: implies(edge === 1, result === (p.x < bounds.min.x))
+ * @ensures right: implies(edge === 2, result === (p.x > bounds.max.x))
+ * @ensures bottom: implies(edge === 4, result === (p.y < bounds.min.y))
+ * @ensures top: implies(edge === 8, result === (p.y > bounds.max.y))
  */
 function _isOutside(p, edge, bounds) {
 	return edge === 1 ? p.x < bounds.min.x :
@@ -110,6 +115,9 @@ export function polygonCenter(latlngs, crs) {
  * @param {number} x2
  * @param {number} y2
  * @returns {number}
+ * @requires Math.abs(x1) <= 1e100 && Math.abs(y1) <= 1e100 && Math.abs(x2) <= 1e100 && Math.abs(y2) <= 1e100
+ * @ensures origin: implies(x1 === 0 && y1 === 0 || x2 === 0 && y2 === 0, result === 0)
+ * @ensures unit: implies(x1 === 0 && y1 === 1, result === x2)
  */
 function crossProduct(x1, y1, x2, y2) {
 	return y1 * x2 - y2 * x1;

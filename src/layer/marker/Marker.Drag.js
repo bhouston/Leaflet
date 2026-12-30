@@ -194,10 +194,15 @@ export class MarkerDrag extends Handler {
 
 /**
  * How far a position is after `max` (positive) or before `min` (negative), or 0 between them.
+ * @numeric int
  * @param {number} pos
  * @param {number} min
  * @param {number} max
  * @returns {number}
+ * @requires min <= max && Math.abs(pos) <= 1e9 && Math.abs(min) <= 1e9 && Math.abs(max) <= 1e9
+ * @ensures within: implies(min <= pos && pos <= max, result === 0)
+ * @ensures after: implies(pos > max, result === pos - max)
+ * @ensures before: implies(pos < min, result === pos - min)
  */
 function distanceOutside(pos, min, max) {
 	return Math.max(pos - max, 0) + Math.min(pos - min, 0);

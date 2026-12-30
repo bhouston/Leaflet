@@ -96,6 +96,10 @@ export class PosAnimation extends Evented {
  * Turns the curvature factor of the animation (1 is linear) into the exponent for `easeOut`.
  * @param {number} easeLinearity
  * @returns {number}
+ * @requires !Number.isNaN(easeLinearity) && easeLinearity <= 1
+ * @ensures range: 1 <= result && result <= 5
+ * @ensures linear: implies(easeLinearity === 1, result === 1)
+ * @ensures limit: implies(easeLinearity <= 0.2, result === 5)
  */
 function toEaseOutPower(easeLinearity) {
 	return 1 / Math.max(easeLinearity, 0.2);
@@ -106,6 +110,9 @@ function toEaseOutPower(easeLinearity) {
  * @param {number} t
  * @param {number} power
  * @returns {number}
+ * @requires 0 <= t && t <= 1 && 1 <= power && power <= 5
+ * @ensures range: 0 <= result && result <= 1
+ * @ensures end: implies(t === 1, result === 1)
  */
 export function easeOut(t, power) {
 	// eslint-disable-next-line prefer-exponentiation-operator -- the verifier knows `Math.pow`

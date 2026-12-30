@@ -348,9 +348,12 @@ export class DivOverlay extends LayerBase {
 
 /**
  * Where an element of the given width starts, to have its center at `offset`.
+ * @numeric int
  * @param {number} width
  * @param {number} offset
  * @returns {number}
+ * @requires 0 <= width && width <= 1e6 && Math.abs(offset) <= 1e6
+ * @ensures centered: Math.abs(2 * (result - offset) + width) <= 1
  */
 function centeredStart(width, offset) {
 	return -Math.round(width / 2) + offset;

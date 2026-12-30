@@ -256,6 +256,9 @@ export class Icon extends Class {
  * @param {number} anchorY
  * @param {number} height
  * @returns {number}
+ * @ensures number: !Number.isNaN(result)
+ * @ensures topEdge: implies(top && !Number.isNaN(anchorY), result === -anchorY)
+ * @ensures bottomEdge: implies(!top && Number.isFinite(anchorY) && Number.isFinite(height), result === height - anchorY)
  */
 function edgeOffset(top, anchorY, height) {
 	return (top ? -anchorY : height - anchorY) || 0;

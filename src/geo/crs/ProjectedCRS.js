@@ -70,6 +70,9 @@ export class ProjectedCRS extends EarthCRS {
  * @param {number} zoom
  * @param {number} last the level that starts the last interval
  * @returns {number}
+ * @requires !Number.isNaN(zoom) && last >= 0
+ * @ensures level: 0 <= result && result <= last
+ * @ensures inside: implies(0 <= zoom && zoom < last, result === Math.floor(zoom))
  */
 function levelForZoom(zoom, last) {
 	return Math.min(Math.max(Math.floor(zoom), 0), last);
@@ -80,9 +83,14 @@ function levelForZoom(zoom, last) {
  * @param {readonly number[]} resolutions
  * @param {number} scale
  * @returns {number}
+ * @requires resolutions.length >= 2
+ * @ensures level: 0 <= result && result <= resolutions.length - 2
+ * @ensures reached: implies(result > 0, resolutions[result] * scale >= 1)
+ * @ensures last: implies(result < resolutions.length - 2, !(resolutions[result + 1] * scale >= 1))
  */
 function levelForScale(resolutions, scale) {
 	let i = 0;
+	/** @invariant 0 <= i && i <= resolutions.length - 2 && implies(i > 0, resolutions[i] * scale >= 1) @decreases resolutions.length - i */
 	while (i < resolutions.length - 2 && resolutions[i + 1] * scale >= 1) { i++; }
 	return i;
 }

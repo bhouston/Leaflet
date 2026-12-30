@@ -80,6 +80,8 @@ export class Transformation {
  * @param {number} offset
  * @param {number} scale
  * @returns {number}
+ * @requires scale !== 0 && !Number.isNaN(scale)
+ * @ensures scaled: Object.is(result, scale * (factor * value + offset))
  */
 function transformCoord(value, factor, offset, scale) {
 	return (scale || 1) * (factor * value + offset);
@@ -91,6 +93,8 @@ function transformCoord(value, factor, offset, scale) {
  * @param {number} offset
  * @param {number} scale
  * @returns {number}
+ * @requires scale !== 0 && !Number.isNaN(scale)
+ * @ensures reverse: Object.is(result, (value / scale - offset) / factor)
  */
 function untransformCoord(value, factor, offset, scale) {
 	return (value / (scale || 1) - offset) / factor;

@@ -121,6 +121,9 @@ export class CRS {
 	 * a particular zoom. For example, it returns `256 * 2^zoom` for Mercator-based CRS.
 	 * @param {number} zoom
 	 * @returns {number}
+	 * @requires Number.isFinite(zoom)
+	 * @ensures zero: implies(zoom === 0, result === 256)
+	 * @ensures positive: result >= 0
 	 */
 	static scale(zoom) {
 		// eslint-disable-next-line prefer-exponentiation-operator -- the verifier knows `Math.pow`
@@ -130,6 +133,11 @@ export class CRS {
 	/**
 	 * Inverse of `scale()`, returns the zoom level corresponding to a scale factor of `scale`.
 	 * @param {number} scale
+	 * @returns {number}
+	 * @requires scale >= 0
+	 * @ensures zero: implies(scale === 256, result === 0)
+	 * @ensures larger: implies(scale >= 256, result >= 0)
+	 * @ensures smaller: implies(scale <= 256, result <= 0)
 	 */
 	static zoom(scale) {
 		return binaryLog(scale / 256);
@@ -199,6 +207,9 @@ export class CRS {
  * The number of zoom levels that change the scale by the given factor.
  * @param {number} factor
  * @returns {number}
+ * @requires factor >= 0
+ * @ensures implies(factor >= 1, result >= 0)
+ * @ensures implies(factor <= 1, result <= 0)
  */
 export function binaryLog(factor) {
 	return Math.log(factor) / 0.6931471805599453; // Math.LN2

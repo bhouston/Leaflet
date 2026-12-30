@@ -189,6 +189,8 @@ export class Polygon extends Polyline {
  * @param {number} y1
  * @param {number} y2
  * @returns {boolean}
+ * @requires !Number.isNaN(y) && !Number.isNaN(y1) && !Number.isNaN(y2)
+ * @ensures between: result === (Math.min(y1, y2) <= y && y < Math.max(y1, y2))
  */
 function crossesLevel(y, y1, y2) {
 	return (y1 > y) !== (y2 > y);

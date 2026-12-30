@@ -242,6 +242,7 @@ function isPointExpression(obj) {
  * @param {number} min2
  * @param {number} max2
  * @returns {boolean}
+ * @ensures exact: result === (min <= min2 && max2 <= max)
  */
 export function rangeContains(min, max, min2, max2) {
 	return min2 >= min && max2 <= max;
@@ -254,6 +255,8 @@ export function rangeContains(min, max, min2, max2) {
  * @param {number} min2
  * @param {number} max2
  * @returns {boolean}
+ * @requires min <= max && min2 <= max2
+ * @ensures separated: result === !(max < min2 || max2 < min)
  */
 export function rangesIntersect(min, max, min2, max2) {
 	return max2 >= min && min2 <= max;
@@ -266,6 +269,8 @@ export function rangesIntersect(min, max, min2, max2) {
  * @param {number} min2
  * @param {number} max2
  * @returns {boolean}
+ * @requires min <= max && min2 <= max2
+ * @ensures length: result === (min < max && min2 < max2 && min < max2 && min2 < max)
  */
 export function rangesOverlap(min, max, min2, max2) {
 	return Math.max(min, min2) < Math.min(max, max2);
@@ -276,6 +281,8 @@ export function rangesOverlap(min, max, min2, max2) {
  * @param {number} min
  * @param {number} max
  * @returns {number}
+ * @requires -1e9 <= min && min <= max && max <= 1e9
+ * @ensures center: withinMidpoint(result, min, max, 1e-6)
  */
 export function middle(min, max) {
 	return (min + max) * 0.5;
@@ -287,6 +294,10 @@ export function middle(min, max) {
  * @param {number} max
  * @param {number} ratio
  * @returns {number}
+ * @requires -1e100 <= min && min <= max && max <= 1e100
+ * @requires -1 <= ratio && ratio <= 100
+ * @ensures extends: implies(ratio >= 0, result >= 0)
+ * @ensures retracts: implies(ratio <= 0, result <= 0)
  */
 export function bufferSize(min, max, ratio) {
 	return Math.abs(min - max) * ratio;

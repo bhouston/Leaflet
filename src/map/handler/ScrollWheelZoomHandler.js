@@ -76,10 +76,15 @@ export class ScrollWheelZoomHandler extends Handler {
  * Maps a wheel delta to the number of zoom levels, from 0 to 4 but leaning on 0 to 1, with a sigmoid function.
  * @param {number} delta
  * @returns {number}
+ * @requires Number.isFinite(delta)
+ * @ensures valid: result >= 0
  */
 function wheelZoomLevels(delta) {
 	const rest = Math.exp(-Math.abs(delta));
+	/** @assert 0 <= rest && rest <= 1 */
 	const factor = 2 / (1 + rest);
+	/** @assert 1 <= factor && factor <= 2 */
 	const levels = binaryLog(factor);
+	/** @assert levels >= 0 */
 	return 4 * levels;
 }

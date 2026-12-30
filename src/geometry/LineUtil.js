@@ -214,6 +214,11 @@ export function _getEdgeIntersection(a, b, code, bounds, round) {
  * @param {number} code
  * @param {Box} bounds
  * @returns {{x: number, y: number}}
+ * @requires Number.isInteger(code) && 1 <= code && code <= 15
+ * @ensures top: implies((code & 8) !== 0, Object.is(result.y, bounds.max.y))
+ * @ensures bottom: implies((code & 12) === 4, Object.is(result.y, bounds.min.y))
+ * @ensures right: implies((code & 14) === 2, Object.is(result.x, bounds.max.x))
+ * @ensures left: implies(code === 1, Object.is(result.x, bounds.min.x))
  */
 function edgeIntersection(a, b, code, bounds) {
 	const dx = b.x - a.x,
@@ -247,6 +252,9 @@ function edgeIntersection(a, b, code, bounds) {
  * @param {{x: number, y: number}} p
  * @param {Box} bounds
  * @returns {number}
+ * @requires !Number.isNaN(p.x) && !Number.isNaN(p.y)
+ * @requires bounds.min.x <= bounds.max.x && bounds.min.y <= bounds.max.y
+ * @ensures codes: result === (p.x < bounds.min.x ? 1 : p.x > bounds.max.x ? 2 : 0) + (p.y < bounds.min.y ? 4 : p.y > bounds.max.y ? 8 : 0)
  */
 export function _getBitCode(p, bounds) {
 	let code = 0;
@@ -271,6 +279,8 @@ export function _getBitCode(p, bounds) {
  * @param {{x: number, y: number}} p1
  * @param {{x: number, y: number}} p2
  * @returns {number}
+ * @requires Number.isFinite(p1.x) && Number.isFinite(p1.y) && Number.isFinite(p2.x) && Number.isFinite(p2.y)
+ * @ensures valid: result >= 0
  */
 function _sqDist(p1, p2) {
 	const dx = p2.x - p1.x,
@@ -319,6 +329,9 @@ export function _sqClosestPointOnSegment(p, p1, p2, sqDist) {
  * @param {{x: number, y: number}} p1
  * @param {{x: number, y: number}} p2
  * @returns {{x: number, y: number}}
+ * @ensures start: implies(t <= 0, Object.is(result.x, p1.x) && Object.is(result.y, p1.y))
+ * @ensures end: implies(t > 1, Object.is(result.x, p2.x) && Object.is(result.y, p2.y))
+ * @ensures inner: implies(0 < t && t <= 1, Object.is(result.x, p1.x + (p2.x - p1.x) * t) && Object.is(result.y, p1.y + (p2.y - p1.y) * t))
  */
 function pointOnSegment(t, p1, p2) {
 	if (t > 1) { return {x: p2.x, y: p2.y}; }
@@ -388,6 +401,9 @@ export function polylineCenter(latlngs, crs) {
  * @param {number} start
  * @param {number} ratio
  * @returns {number}
+ * @requires Number.isFinite(end) && Number.isFinite(start) && 0 <= ratio && ratio <= 1
+ * @requires Math.abs(end) <= 1e9 && Math.abs(start) <= 1e9
+ * @ensures end: implies(ratio === 0, result === end)
  */
 function interpolateBack(end, start, ratio) {
 	return end - ratio * (end - start);

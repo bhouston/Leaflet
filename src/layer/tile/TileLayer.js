@@ -334,20 +334,28 @@ export class TileLayer extends GridLayer {
 
 /**
  * The last zoom level of a layer whose tiles come from the next zoom level of the server.
+ * @numeric int
  * @param {number} minZoom
  * @param {number} maxZoom
  * @returns {number}
+ * @requires Math.abs(minZoom) <= 1000 && Math.abs(maxZoom) <= 1000 && minZoom < maxZoom
+ * @ensures lower: result >= minZoom
+ * @ensures server: result + 1 === maxZoom
  */
 function retinaMaxZoom(minZoom, maxZoom) {
 	return Math.max(minZoom, maxZoom - 1);
 }
 
 /**
+ * @numeric int
  * @param {number} zoom
  * @param {number} maxZoom
  * @param {boolean} zoomReverse
  * @param {number} zoomOffset
  * @returns {number}
+ * @requires Math.abs(zoom) <= 1000 && Math.abs(maxZoom) <= 1000 && Math.abs(zoomOffset) <= 1000
+ * @ensures forward: implies(!zoomReverse, result === zoom + zoomOffset)
+ * @ensures reverse: implies(zoomReverse, result === maxZoom - zoom + zoomOffset)
  */
 function zoomForUrl(zoom, maxZoom, zoomReverse, zoomOffset) {
 	if (zoomReverse) {
@@ -358,10 +366,14 @@ function zoomForUrl(zoom, maxZoom, zoomReverse, zoomOffset) {
 
 /**
  * Spreads neighboring tiles over the subdomains.
+ * @numeric int
  * @param {number} x
  * @param {number} y
  * @param {number} count
  * @returns {number}
+ * @requires Math.abs(x) <= 1e12 && Math.abs(y) <= 1e12 && 1 <= count && count <= 1000
+ * @ensures valid: 0 <= result && result < count
+ * @ensures neighbor: implies(count > 1 && x >= 0 && y >= 0, result !== (x + y + 1) % count)
  */
 function subdomainIndex(x, y, count) {
 	return Math.abs(x + y) % count;

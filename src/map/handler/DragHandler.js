@@ -218,6 +218,8 @@ export class DragHandler extends Handler {
  * @param {number} threshold
  * @param {number} viscosity
  * @returns {number}
+ * @requires Math.abs(value) <= 1e6 && Math.abs(threshold) <= 1e6
+ * @ensures free: implies(viscosity === 0, result === value)
  */
 function applyViscosity(value, threshold, viscosity) {
 	return value - (value - threshold) * viscosity;

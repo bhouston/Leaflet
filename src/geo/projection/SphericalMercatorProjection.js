@@ -48,6 +48,9 @@ export const SphericalMercatorProjection = {
  * @param {number} lat
  * @param {number} max
  * @returns {number}
+ * @requires !Number.isNaN(lat) && max > 0
+ * @ensures range: -max <= result && result <= max
+ * @ensures inside: implies(-max <= lat && lat <= max, result === lat)
  */
 function clampLatitude(lat, max) {
 	return Math.max(Math.min(max, lat), -max);

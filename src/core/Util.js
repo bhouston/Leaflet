@@ -64,10 +64,16 @@ export function throttle(fn, time, context) {
 /**
  * Returns the number `num` modulo `range` in such a way so it lies within `range[0]` and `range[1]`.
  * The returned value will always be smaller than `range[1]` unless `includeMax` is set to `true`.
+ * @numeric int
  * @param {number} num
  * @param {readonly number[]} range
  * @param {boolean} [includeMax]
  * @returns {number}
+ * @requires range.length === 2 && range[0] < range[1]
+ * @requires Math.abs(num) <= 1e12 && Math.abs(range[0]) <= 1e12 && Math.abs(range[1]) <= 1e12
+ * @ensures lower: result >= range[0]
+ * @ensures upper: result < range[1] || (includeMax === true && result === range[1])
+ * @ensures inside: implies(range[0] <= num && num < range[1], result === num)
  */
 export function wrapNum(num, range, includeMax) {
 	const max = range[1],
@@ -79,6 +85,7 @@ export function wrapNum(num, range, includeMax) {
 /**
  * Always returns `false`. Handy as a listener or callback that does nothing.
  * @returns {false}
+ * @ensures no: result === false
  */
 export function falseFn() { return false; }
 
@@ -99,6 +106,8 @@ export function formatNum(num, precision = 6) {
  * `NaN` for anything else, unlike `Number()`, which turns `''`, `null` and booleans into `0` or `1`.
  * @param {unknown} value
  * @returns {number}
+ * @ensures number: implies(typeof value === 'number', Object.is(result, value))
+ * @ensures other: implies(typeof value !== 'number' && typeof value !== 'string', Number.isNaN(result))
  */
 export function toNumber(value) {
 	return typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN;

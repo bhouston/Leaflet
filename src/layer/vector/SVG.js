@@ -238,8 +238,12 @@ function num(v) {
 }
 
 /**
+ * @numeric int
  * @param {number} n
  * @returns {string}
+ * @requires Math.abs(n) <= 1e12
+ * @ensures sign: result.startsWith('-') === (n < 0)
+ * @ensures whole: implies(n % 10 === 0, !result.includes('.'))
  */
 function tenthsToString(n) {
 	const a = n < 0 ? -n : n,

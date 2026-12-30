@@ -2989,6 +2989,9 @@ export {LeafletMap as Map};
  * @param {number} min
  * @param {number} max
  * @returns {number}
+ * @requires !Number.isNaN(zoom) && min <= max
+ * @ensures range: min <= result && result <= max
+ * @ensures inside: implies(min <= zoom && zoom <= max, result === zoom)
  */
 function clamp(zoom, min, max) {
 	return Math.max(min, Math.min(max, zoom));
@@ -2999,6 +3002,8 @@ function clamp(zoom, min, max) {
  * @param {number} size
  * @param {number} boundsSize
  * @returns {number}
+ * @requires Math.abs(size) <= 1e6 && 0.000001 <= boundsSize && boundsSize <= 1e12
+ * @ensures noRoom: implies(size <= 0, result === 0)
  */
 function fitScale(size, boundsSize) {
 	return Math.max(size, 0) / boundsSize;
@@ -3006,9 +3011,14 @@ function fitScale(size, boundsSize) {
 
 /**
  * How far to move a view that fits into its limits, to get it inside them.
+ * @numeric int
  * @param {number} left how far the start of the view is before the start of the limits
  * @param {number} right how far the end of the view is after the end of the limits
  * @returns {number}
+ * @requires Math.abs(left) <= 1e9 && Math.abs(right) <= 1e9 && left + right <= 0
+ * @ensures start: result >= left
+ * @ensures end: result <= -right
+ * @ensures fits: implies(left <= 0 && right <= 0, result === 0)
  */
 function offsetToFit(left, right) {
 	return Math.max(0, Math.ceil(left)) - Math.max(0, Math.floor(right));
@@ -3018,6 +3028,9 @@ function offsetToFit(left, right) {
  * The duration of a pan in seconds.
  * @param {number} [duration]
  * @returns {number}
+ * @requires duration !== 0
+ * @ensures default: implies(duration === undefined, result === 0.25)
+ * @ensures explicit: implies(duration !== undefined && duration >= 0, result === duration)
  */
 function panDuration(duration) {
 	return duration || 0.25;
@@ -3029,6 +3042,10 @@ function panDuration(duration) {
  * @param {number} [duration]
  * @param {number} [maxDuration]
  * @returns {number}
+ * @requires automatic >= 0 && duration !== 0
+ * @ensures explicit: implies(duration !== undefined && duration >= 0, result === duration)
+ * @ensures limited: implies(duration === undefined && maxDuration !== undefined && maxDuration >= 0, result <= maxDuration)
+ * @ensures automatic: implies(duration === undefined && maxDuration === undefined, result === automatic)
  */
 function flightDuration(automatic, duration, maxDuration) {
 	return duration || Math.min(automatic, maxDuration ?? Infinity);
@@ -3036,10 +3053,15 @@ function flightDuration(automatic, duration, maxDuration) {
 
 /**
  * How far to move a view to get a point inside its range, which is 0 for a point that is inside already.
+ * @numeric int
  * @param {number} point
  * @param {number} min
  * @param {number} max
  * @returns {number}
+ * @requires Math.abs(point) <= 1e9 && -1e9 <= min && min <= max && max <= 1e9
+ * @ensures start: min + result <= point
+ * @ensures end: point <= max + result
+ * @ensures inside: implies(min <= point && point <= max, result === 0)
  */
 function panInsideOffset(point, min, max) {
 	const offset = Math.max(max, point) - Math.min(min, point) - (max - min);

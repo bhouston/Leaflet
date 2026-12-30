@@ -153,6 +153,10 @@ export class ScaleControl extends Control {
  * Rounds a number from 1 to 10 down to one that looks good on a scale.
  * @param {number} d
  * @returns {number}
+ * @requires d >= 1
+ * @ensures atMost: result <= d
+ * @ensures half: implies(d <= 10, d <= 2 * result)
+ * @ensures round: result === 1 || result === 2 || result === 3 || result === 5 || result === 10
  */
 function roundDigit(d) {
 	return d >= 10 ? 10 :
