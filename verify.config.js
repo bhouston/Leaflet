@@ -1,4 +1,5 @@
 export default {
+  modular: true,
   files: [
     'src/control/LayersControl.js',
     'src/control/ScaleControl.js',
